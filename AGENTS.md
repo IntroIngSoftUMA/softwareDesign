@@ -33,6 +33,8 @@ Each top-level concept has an `Example.java` with a `main` method that serves as
 
 ## Conventions
 
+Follow the Java coding standards in [JAVA_CODING_GUIDELINES.md](JAVA_CODING_GUIDELINES.md) for all production and test code. Key points:
+
 - **Java 21**, standard Maven layout (`src/main/java`, `src/test/java`).
 - **Group ID:** `org.iis` — keep all new code under this namespace.
 - **Javadoc:** all public types and methods must have Javadoc. Use `@see` to link related classes.
