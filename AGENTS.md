@@ -1,0 +1,62 @@
+# AGENTS.md
+
+Guidance for AI agents working on this repository.
+
+## Project purpose
+
+Didactic Maven project (Java 21) for the IIS2026 software design course at Universidad de Málaga. Examples are intentionally minimal — their goal is pedagogical clarity, not production completeness.
+
+## Build and test
+
+```bash
+mvn compile          # compile all sources
+mvn test             # run tests (src/test/ if present)
+mvn site             # generate Javadoc and project reports
+```
+
+Always run `mvn compile` after editing Java sources to verify there are no compilation errors.
+
+## Package layout
+
+```
+src/main/java/org/iis/
+├── designpatterns/
+│   └── factory/               # Factory pattern example
+│       └── vehicle/           # Concrete products (Car, Motorcycle, Truck)
+└── solid/
+    └── dependenceinversion/   # SOLID-D example
+        ├── withoutdip/        # Intentional violation — do NOT fix the coupling
+        └── withdip/           # Correct DIP implementation
+```
+
+Each top-level concept has an `Example.java` with a `main` method that serves as a runnable demo.
+
+## Conventions
+
+- **Java 21**, standard Maven layout (`src/main/java`, `src/test/java`).
+- **Group ID:** `org.iis` — keep all new code under this namespace.
+- **Javadoc:** all public types and methods must have Javadoc. Use `@see` to link related classes.
+- **No framework dependencies** in `src/main/` — examples must be self-contained.
+- **Tests** go in `src/test/java/org/iis/...`, mirroring the main layout. Use JUnit Jupiter (`org.junit.jupiter`).
+
+## Adding a new design pattern
+
+1. Create a package `org.iis.designpatterns.<patternname>/`.
+2. Add an `Example.java` with a `main` method demonstrating the pattern.
+3. Follow the existing Javadoc style.
+4. Update [README.md](README.md) with a description table and usage snippet.
+
+## Adding a new SOLID principle
+
+1. Create `org.iis.solid.<principlename>/` with `without<abbr>/` and `with<abbr>/` subpackages.
+2. The `without` package must illustrate the violation explicitly (comments welcome).
+3. The `with` package must show the correct design.
+4. Add a shared `Example.java` at the principle level comparing both.
+5. Update [README.md](README.md).
+
+## What NOT to do
+
+- Do not refactor `withoutdip` or any `without*` package — violations are intentional teaching material.
+- Do not add runtime dependencies to `src/main/` (no Spring, no Guava, etc.).
+- Do not add comments that explain *what* the code does; only add comments when the *why* is non-obvious or when explicitly demonstrating a design smell (e.g., `// Direct dependency on a low-level module (violates DIP)`).
+- Do not remove or shorten Javadoc — it is part of the course deliverable.
