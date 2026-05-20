@@ -54,6 +54,14 @@ Each top-level concept has an `Example.java` with a `main` method that serves as
 4. Add a shared `Example.java` at the principle level comparing both.
 5. Update [README.md](README.md).
 
+## Git and commits
+
+Follow the conventions in [GIT_GUIDELINES.md](GIT_GUIDELINES.md). Key rules:
+
+- Use Conventional Commits format: `<type>: <short imperative description>`
+- One logical change per commit — no mixing of code, tests, or docs.
+- Run `mvn clean test` before committing to ensure the project builds and all tests pass.
+
 ## What NOT to do
 
 - Do not refactor `withoutdip` or any `without*` package — violations are intentional teaching material.
