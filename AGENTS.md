@@ -46,7 +46,8 @@ Follow the Java coding standards in [JAVA_CODING_GUIDELINES.md](JAVA_CODING_GUID
 1. Create a package `org.iis.designpatterns.<patternname>/`.
 2. Add an `Example.java` with a `main` method demonstrating the pattern.
 3. Follow the existing Javadoc style.
-4. Update [README.md](README.md) with a description table and usage snippet.
+4. Add a row to the summary table in [README.md](README.md) (pattern name, package, one-line problem statement).
+5. Add a full section to [TUTORIAL.md](TUTORIAL.md) following the existing structure: Problem, Intent, Structure, Key Components, How it works, Usage Example, Benefits.
 
 ## Adding a new SOLID principle
 
@@ -54,7 +55,8 @@ Follow the Java coding standards in [JAVA_CODING_GUIDELINES.md](JAVA_CODING_GUID
 2. The `without` package must illustrate the violation explicitly (comments welcome).
 3. The `with` package must show the correct design.
 4. Add a shared `Example.java` at the principle level comparing both.
-5. Update [README.md](README.md).
+5. Add a row to the summary table in [README.md](README.md) (principle name, package, one-line problem statement).
+6. Add a full section to [TUTORIAL.md](TUTORIAL.md) following the existing structure: Problem, Without/With comparison, Key Components, Usage Example, Benefits.
 
 ## Git and commits
 
