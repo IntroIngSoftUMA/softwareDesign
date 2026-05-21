@@ -11,9 +11,12 @@ src/
 │   │   ├── factory/          # Factory Pattern
 │   │   └── observer/         # Observer Pattern
 │   └── solid/
-│       └── dependenceinversion/  # Dependency Inversion Principle (SOLID)
-│           ├── withoutdip/   # Tightly coupled implementation
-│           └── withdip/      # Loosely coupled implementation
+        ├── dependenceinversion/  # Dependency Inversion Principle (SOLID)
+        │   ├── withoutdip/   # Tightly coupled implementation
+        │   └── withdip/      # Loosely coupled implementation
+        └── openclosed/       # Open/Closed Principle (SOLID)
+            ├── withoutocp/   # Rigid implementation using instanceof
+            └── withocp/      # Extensible implementation using polymorphism
 └── test/java/org/iis/
     ├── designpatterns/
     │   ├── factory/          # Unit tests for Factory
@@ -21,7 +24,8 @@ src/
     │       ├── *Test.java    # Unit tests (mvn test)
     │       └── *IT.java      # Integration tests (mvn integration-test)
     └── solid/
-        └── dependenceinversion/withdip/  # Unit tests for DIP
+        ├── dependenceinversion/withdip/  # Unit tests for DIP
+        └── openclosed/withocp/           # Unit tests for OCP
 ```
 
 ## Build and test
@@ -353,4 +357,67 @@ fanSwitch.operate();
 - **Flexibility**: new devices can be added without modifying `ImprovedSwitch`
 - **Testability**: components can be tested in isolation using mocks
 - **Maintainability**: changes to low-level modules do not affect high-level modules
+
+---
+
+### 4. Open/Closed Principle (`org.iis.solid.openclosed`)
+
+Demonstrates the **O** in SOLID: *software entities should be open for extension but closed for modification*.
+
+The example uses a shape area calculator. Adding a new shape should require zero changes to the calculator.
+
+#### Without OCP (`withoutocp`)
+
+- `Shape` is an abstract class with no `area()` method
+- `AreaCalculator.calculateTotalArea()` relies on `instanceof` checks for every known shape
+- Adding `Triangle` forces modifying `AreaCalculator` — a clear OCP violation
+
+#### With OCP (`withocp`)
+
+- `Shape` is an interface that declares `double area()`
+- `AreaCalculator.calculateTotalArea()` iterates and calls `shape.area()` polymorphically
+- `Triangle` was added as a new class without touching `AreaCalculator`
+
+#### Key Components
+
+| Class / Interface | Package | Role |
+|---|---|---|
+| `Shape` | `withoutocp` | Abstract class without `area()` — forces instanceof in calculator |
+| `Circle` | `withoutocp` | Concrete shape with `getRadius()` only |
+| `Rectangle` | `withoutocp` | Concrete shape with `getWidth()`, `getHeight()` only |
+| `AreaCalculator` | `withoutocp` | Calculator using instanceof chain — must change per new shape |
+| `Shape` | `withocp` | Interface declaring `double area()` |
+| `Circle` | `withocp` | Implements `Shape`; `area()` = π·r² |
+| `Rectangle` | `withocp` | Implements `Shape`; `area()` = width·height |
+| `Triangle` | `withocp` | Implements `Shape`; `area()` = ½·base·height |
+| `AreaCalculator` | `withocp` | Sums `shape.area()` with no instanceof — never needs modification |
+| `Example` | `openclosed` | Runnable demo (`main` method) |
+
+#### Usage Example
+
+```java
+// Without OCP — calculator must be modified for every new shape
+AreaCalculator oldCalc = new org.iis.solid.openclosed.withoutocp.AreaCalculator();
+List<org.iis.solid.openclosed.withoutocp.Shape> oldShapes = List.of(
+    new org.iis.solid.openclosed.withoutocp.Circle(5.0),
+    new org.iis.solid.openclosed.withoutocp.Rectangle(4.0, 6.0)
+    // Adding Triangle here would require modifying AreaCalculator
+);
+System.out.println(oldCalc.calculateTotalArea(oldShapes));
+
+// With OCP — new shapes extend without touching AreaCalculator
+AreaCalculator newCalc = new org.iis.solid.openclosed.withocp.AreaCalculator();
+List<Shape> newShapes = List.of(
+    new Circle(5.0),
+    new Rectangle(4.0, 6.0),
+    new Triangle(3.0, 8.0)   // added with zero changes to AreaCalculator
+);
+System.out.println(newCalc.calculateTotalArea(newShapes));
+```
+
+#### Benefits
+
+- **Extensibility**: new shapes require only a new class implementing `Shape`
+- **Stability**: existing classes are never modified when requirements grow
+- **Testability**: each shape is tested independently; `AreaCalculator` tests cover all shapes uniformly
 
