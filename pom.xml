@@ -23,6 +23,37 @@
     </developer>
   </developers>
 
+  <build>
+    <plugins>
+      <!-- Surefire: runs unit tests (excludes *IT.java) -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.3</version>
+        <configuration>
+          <excludes>
+            <exclude>**/*IT.java</exclude>
+          </excludes>
+        </configuration>
+      </plugin>
+
+      <!-- Failsafe: runs integration tests (*IT.java) during integration-test phase -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-failsafe-plugin</artifactId>
+        <version>3.5.3</version>
+        <executions>
+          <execution>
+            <goals>
+              <goal>integration-test</goal>
+              <goal>verify</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+
   <!-- Configuration for generating project reports -->
   <reporting>
     <plugins>
@@ -56,6 +87,14 @@
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter</artifactId>
       <version>6.1.0</version>
+      <scope>test</scope>  <!-- Only used during testing, not compiled into final artifact -->
+    </dependency>
+
+    <!-- Mockito for mock-based testing -->
+    <dependency>
+      <groupId>org.mockito</groupId>
+      <artifactId>mockito-junit-jupiter</artifactId>
+      <version>5.17.0</version>
       <scope>test</scope>  <!-- Only used during testing, not compiled into final artifact -->
     </dependency>
   </dependencies>
