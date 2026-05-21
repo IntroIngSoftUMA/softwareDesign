@@ -7,20 +7,29 @@ A Maven project (Java 21) with didactic examples of software design concepts, in
 ```
 src/
 └── main/java/org/iis/
+│   ├── designpatterns/
+│   │   ├── factory/          # Factory Pattern
+│   │   └── observer/         # Observer Pattern
+│   └── solid/
+│       └── dependenceinversion/  # Dependency Inversion Principle (SOLID)
+│           ├── withoutdip/   # Tightly coupled implementation
+│           └── withdip/      # Loosely coupled implementation
+└── test/java/org/iis/
     ├── designpatterns/
-    │   ├── factory/          # Factory Pattern
-    │   └── observer/         # Observer Pattern
+    │   ├── factory/          # Unit tests for Factory
+    │   └── observer/
+    │       ├── *Test.java    # Unit tests (mvn test)
+    │       └── *IT.java      # Integration tests (mvn integration-test)
     └── solid/
-        └── dependenceinversion/  # Dependency Inversion Principle (SOLID)
-            ├── withoutdip/   # Tightly coupled implementation
-            └── withdip/      # Loosely coupled implementation
+        └── dependenceinversion/withdip/  # Unit tests for DIP
 ```
 
-## Build
+## Build and test
 
 ```bash
-mvn compile
-mvn test
+mvn compile                # compile all sources
+mvn test                   # run unit tests only (*Test.java)
+mvn integration-test       # run unit tests + integration tests (*IT.java)
 ```
 
 ## Design Patterns
@@ -168,6 +177,131 @@ station.setMeasurements(25.0f, 55.0f);
 | Open/Closed (OCP) | Adding a new display requires only a new class implementing `Observer` |
 | Dependency Inversion (DIP) | `WeatherStation` depends on the `Observer` abstraction, not on concrete displays |
 | Single Responsibility (SRP) | Each display class has one reason to change: its own presentation logic |
+
+---
+
+## Integration testing with the Observer pattern
+
+The Observer pattern is used to illustrate **top-down integration testing** with Mockito.
+Tests are placed in files ending in `IT` and run exclusively with `mvn integration-test`
+(unit test files ending in `Test` are excluded from that phase via `maven-failsafe-plugin`).
+
+### Test files
+
+| File | Level | Mocks? | Focus |
+|---|---|---|---|
+| `WeatherStationIT` | 1 — top-down | Yes (`Observer`) | Subject's notification contract |
+| `ObserverPatternIT` | 3 — full chain | No | End-to-end state after real interactions |
+
+### Strategy: top-down integration
+
+```
+WeatherStation          ← system under test (level 1)
+      │
+      ▼ notifies
+   Observer             ← replaced by a mock in WeatherStationIT
+      │
+      ├── TemperatureDisplay   ─┐
+      ├── HumidityDisplay      ─┼─ real objects in ObserverPatternIT
+      └── WeatherStats         ─┘
+```
+
+The top-down strategy tests the highest-level component first, substituting its
+direct collaborators with mocks. Once the subject's behaviour is verified, a second
+test class exercises the full chain with real objects.
+
+### Level 1 — `WeatherStationIT` (interaction-based, uses mocks)
+
+Tests `WeatherStation` in isolation. Every `Observer` is a mock created with
+`mock(Observer.class)`. Assertions use `verify()` to check that the subject called
+`update()` on its collaborators — not what value was stored, but that the call happened.
+
+```java
+@BeforeEach
+void setUp() {
+    station = new WeatherStation();
+    mockObserver = mock(Observer.class);   // replace real observer with a mock
+}
+
+@Test
+void givenOneRegisteredObserver_whenMeasurementsAreSet_thenUpdateIsCalledOnceWithCorrectValues() {
+    station.registerObserver(mockObserver);
+
+    station.setMeasurements(22.5f, 65.0f);
+
+    // interaction-based assertion: did the subject call update() with the right values?
+    verify(mockObserver).update(22.5f, 65.0f);
+}
+
+@Test
+void givenRemovedObserver_whenMeasurementsAreSet_thenUpdateIsNeverCalled() {
+    station.registerObserver(mockObserver);
+    station.removeObserver(mockObserver);
+
+    station.setMeasurements(25.0f, 55.0f);
+
+    verify(mockObserver, never()).update(anyFloat(), anyFloat());
+}
+```
+
+Key Mockito concepts illustrated:
+
+| API | Purpose |
+|---|---|
+| `mock(Observer.class)` | Create a mock that records all calls |
+| `verify(mock).update(...)` | Assert that `update()` was called once with exact arguments |
+| `verify(mock, times(2))` | Assert an exact call count |
+| `verify(mock, never())` | Assert that a method was never called |
+
+### Level 3 — `ObserverPatternIT` (state-based, no mocks)
+
+Tests the complete chain with real objects. Assertions use `assertEquals()` to check
+the state held by each concrete observer after the station has published its measurements.
+
+```java
+@BeforeEach
+void setUp() {
+    station = new WeatherStation();
+    tempDisplay = new TemperatureDisplay();
+    humDisplay  = new HumidityDisplay();
+    stats       = new WeatherStats();
+
+    station.registerObserver(tempDisplay);
+    station.registerObserver(humDisplay);
+    station.registerObserver(stats);
+}
+
+@Test
+void givenThreeMeasurements_whenCheckingStats_thenAverageMinAndMaxAreCorrect() {
+    station.setMeasurements(10.0f, 50.0f);
+    station.setMeasurements(20.0f, 60.0f);
+    station.setMeasurements(30.0f, 70.0f);
+
+    assertEquals(20.0f, stats.getAverageTemperature(), 0.001f);
+    assertEquals(10.0f, stats.getMinTemperature(),     0.001f);
+    assertEquals(30.0f, stats.getMaxTemperature(),     0.001f);
+}
+
+@Test
+void givenHumidityDisplayUnsubscribed_whenSecondMeasurementSet_thenFirstValueRetained() {
+    station.setMeasurements(15.0f, 55.0f);
+    station.removeObserver(humDisplay);     // unsubscribe mid-session
+
+    station.setMeasurements(25.0f, 80.0f);
+
+    assertEquals(55.0f, humDisplay.getHumidity(), 0.001f); // not updated
+    assertEquals(25.0f, tempDisplay.getTemperature(), 0.001f); // was updated
+}
+```
+
+### State-based vs. interaction-based assertions
+
+| | `WeatherStationIT` (level 1) | `ObserverPatternIT` (level 3) |
+|---|---|---|
+| Uses mocks | Yes | No |
+| Assertion style | `verify()` — did the call happen? | `assertEquals()` — is the value correct? |
+| What it tests | Subject's notification logic | Full chain behaviour |
+| Sensitive to concrete observer impl. | No | Yes |
 
 ---
 
