@@ -39,18 +39,11 @@ public class VehicleFactory {
       throw new RuntimeException("Vehicle type cannot be null");
     }
 
-    Vehicle vehicle;
-
-    if (vehicleType.equalsIgnoreCase("CAR")) {
-      vehicle = new Car();
-    } else if (vehicleType.equalsIgnoreCase("MOTORCYCLE")) {
-      vehicle = new Motorcycle();
-    } else if (vehicleType.equalsIgnoreCase("TRUCK")) {
-      vehicle = new Truck();
-    } else {
-      throw new RuntimeException("Vehicle type unknown: " + vehicleType);
-    }
-
-    return vehicle;
+    return switch (vehicleType.toUpperCase()) {
+      case "CAR"        -> new Car();
+      case "MOTORCYCLE" -> new Motorcycle();
+      case "TRUCK"      -> new Truck();
+      default           -> throw new RuntimeException("Vehicle type unknown: " + vehicleType);
+    };
   }
 }
