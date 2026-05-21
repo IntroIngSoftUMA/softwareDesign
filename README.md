@@ -42,6 +42,14 @@ mvn integration-test       # run unit tests + integration tests (*IT.java)
 
 **Category:** Creational
 
+#### Problem
+
+A system needs to create different types of vehicles (`Car`, `Motorcycle`, `Truck`) based on a
+string identifier provided at runtime — for example, a value read from a configuration file or
+entered by a user. Without a factory, the client would need `if`/`else` or `switch` blocks
+scattered across the codebase, each referencing concrete classes directly. Adding a new vehicle
+type would require finding and updating every such block.
+
 #### Intent
 
 Centralise object creation behind a factory method so that client code depends only on the product abstraction (`Vehicle`), not on any concrete class. Adding a new vehicle type requires only a new class and a new branch in the factory — no client code changes.
@@ -103,6 +111,14 @@ truck.drive(); // Output: Driving a truck
 ### 2. Observer Pattern (`org.iis.designpatterns.observer`)
 
 **Category:** Behavioural
+
+#### Problem
+
+A weather station measures temperature and humidity and must keep several independent display
+components up to date whenever new readings arrive. Without Observer, `WeatherStation` would call
+each display directly — coupling it to every concrete class. Adding a new display would require
+modifying `WeatherStation`; the number of direct dependencies would grow with every new
+subscriber, and the station would need to know the internal details of each one.
 
 #### Intent
 
@@ -315,6 +331,14 @@ void givenHumidityDisplayUnsubscribed_whenSecondMeasurementSet_thenFirstValueRet
 
 Demonstrates the **D** in SOLID, contrasting a tightly coupled design with a properly abstracted one.
 
+#### Problem
+
+A `Switch` needs to control an electrical device. In a naive implementation, `Switch` creates a
+`LightBulb` directly with `new LightBulb()`. This means `Switch` can only ever control that
+specific device: it cannot be reused for a fan, a motor, or anything else without modifying the
+class itself. The high-level policy — *turn something on or off* — is locked to a low-level
+detail, making the code rigid and hard to test.
+
 #### Without DIP (`withoutdip`)
 
 - `Switch` directly instantiates `LightBulb` → rigid coupling
@@ -363,6 +387,13 @@ fanSwitch.operate();
 ### 4. Open/Closed Principle (`org.iis.solid.openclosed`)
 
 Demonstrates the **O** in SOLID: *software entities should be open for extension but closed for modification*.
+
+#### Problem
+
+An application calculates the total area of a collection of shapes. Initially the system supports
+`Circle` and `Rectangle`. When a `Triangle` is needed, the developer must open `AreaCalculator`,
+add an `instanceof Triangle` branch, and retest the entire class. This process is risky and
+repetitive: every new shape forces a modification to existing, already-tested code.
 
 The example uses a shape area calculator. Adding a new shape should require zero changes to the calculator.
 
